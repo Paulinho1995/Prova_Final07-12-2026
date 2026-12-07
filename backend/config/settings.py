@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'usuarios',  # nosso app de usuários
     'categorias',  # nosso app de categorias
     'transacoes',  # nosso app de transações
+    'metas',  # nosso app de metas de economia
 ]
 
 MIDDLEWARE = [
