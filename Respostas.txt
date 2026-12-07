@@ -1,0 +1,37 @@
+Questões Objetivas 
+
+1 - D
+
+2 - B
+
+3 - C
+
+4 - A
+
+Questões Discursivas
+
+5 - O back end vai muito além do banco de dados. É a parte que roda no servidor e cuida de tudo por trás: recebe os pedidos, valida os dados, aplica as regras do sistema, conversa com o banco e devolve a resposta. Numa API REST, o cliente faz uma requisição HTTP para uma URL usando um verbo, e o servidor responde com um status code e os dados em JSON. Por exemplo, no GET /api/transacoes/ o recurso é transacoes, o verbo é GET para listar, a resposta vem em JSON e, se der tudo certo, o status é 200 OK.
+6 - 
+
+a - 1:N quer dizer que um usuário ou uma categoria pode ter várias transações, mas cada transação pertence a um só. A ForeignKey fica em Transacao (o lado N), porque cada transação guarda o id do seu dono.
+
+b - Com CASCADE, quando o usuário é apagado, todas as transações dele são apagadas automaticamente junto.
+
+c - O makemigrations gera os arquivos de migração a partir das mudanças nos models. O migrate aplica essas migrações no banco, criando ou alterando as tabelas. 
+
+7 - O serializer converte objetos do Django em JSON e valida o JSON recebido para criar ou atualizar objetos, tudo num só lugar e sem o código repetido de um JsonResponse manual.
+O is_valid() roda as validações: se falhar, serializer.errors mostra o motivo; se passar, os dados ficam em serializer.validated_data.
+
+8 - @api_view: você define os métodos e escreve toda a lógica, o que serve para endpoints simples ou específicos. ModelViewSet: com queryset e serializer, o DRF gera o CRUD e o Router cria as rotas.
+/usuarios/{id}/saldo/ não é CRUD porque não altera o usuário, só calcula entradas menos despesas.
+No ViewSet, ela vira @action(detail=True, methods=['get']).
+
+9 -
+
+a - A imagem é o molde pronto, e o container é essa imagem em execução.
+
+b - O Dockerfile monta a imagem do projeto, e o docker-compose.yml sobe os serviços juntos (Django + PostgreSQL).
+
+c - O .env tem os valores reais, como senhas, e o .env.example só mostra quais variáveis preencher. O .env fica fora do GitHub para não expor credenciais.
+
+d - O Docker leva junto o ambiente inteiro, então o projeto roda igual em qualquer máquina.

@@ -1,0 +1,35 @@
+# docker-compose.yml: descreve os serviços (containers) do projeto. YAML usa ESPAÇOS para indentar (nunca TAB)
+services:  # lista de serviços: cada um vira um container
+  db:  # serviço do banco de dados (o nome "db" é o endereço dele na rede interna do Docker)
+    image: postgres:17  # imagem oficial do PostgreSQL 17, baixada do Docker Hub (não precisa de Dockerfile)
+    env_file: .env  # entrega as variáveis do .env ao container; a imagem usa POSTGRES_DB/USER/PASSWORD para criar o banco
+    volumes:  # espaços de disco que sobrevivem ao container
+      - postgres_data:/var/lib/postgresql/data  # volume nomeado: guarda os arquivos do banco fora do container (os dados não somem ao recriar)
+    healthcheck:  # teste periódico para saber se o banco já está pronto
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]  # pg_isready pergunta "já aceita conexões?"; o $$ impede o compose de trocar a variável (quem lê é o container)
+      interval: 5s  # repete o teste a cada 5 segundos
+      timeout: 5s  # desiste de um teste se passar de 5 segundos
+      retries: 10  # depois de 10 falhas seguidas, marca o serviço como "unhealthy"
+
+  web:  # serviço da API Django
+    build: ./backend  # constrói a imagem a partir do Dockerfile da pasta backend
+    env_file: .env  # entrega as variáveis do .env ao container (o settings.py lê com os.environ)
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"  # substitui o CMD do Dockerfile: primeiro migrate (cria as tabelas no PostgreSQL) e, se der certo (&&), sobe o servidor
+    volumes:  # espaços de disco ligados ao container
+      - ./backend:/app  # bind mount: a pasta backend do seu computador aparece em /app; você edita no VS Code e o container vê na hora
+    ports:  # liga uma porta do seu computador a uma porta do container
+      - "8000:8000"  # fora:dentro. http://localhost:8000 chega na API (se a 8000 estiver ocupada, troque só a da esquerda)
+      - "8080:8000"  # ATIVIDADE parte 2: a mesma API também responde em http://localhost:8080 (só o lado de fora muda; dentro continua 8000, a porta do runserver)
+    depends_on:  # ordem de inicialização
+      db:  # o web depende do serviço db
+        condition: service_healthy  # o web só liga depois que o healthcheck do db disser que o banco está pronto
+
+  adminer:  # DESAFIO: terceiro serviço, uma tela web para ver o banco
+    image: adminer  # imagem oficial do Adminer, baixada do Docker Hub (não precisa de Dockerfile)
+    ports:  # liga uma porta do seu computador a uma porta do container
+      - "8081:8080"  # fora:dentro. O Adminer usa a 8080 dentro do container; no seu navegador: http://localhost:8081
+    depends_on:  # ordem de inicialização
+      - db  # sobe depois do db. No login do Adminer, o servidor é "db" (o nome do serviço, pela rede interna)
+
+volumes:  # declara os volumes nomeados usados acima
+  postgres_data:  # o volume do banco, gerenciado pelo Docker
